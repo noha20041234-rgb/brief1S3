@@ -55,11 +55,12 @@
 
                 </div>
             </div>
-            <!-- <div id="loading" class="flex justify-center gap-2 p-8">
+            <div id="loading" class="flex justify-center gap-2 p-8">
                 <span class="w-3 h-3 bg-blue-600 rounded-full animate-bounce"></span>
                 <span class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:150ms]"></span>
                 <span class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:300ms]"></span>
-            </div> -->
+            </div>
+
             <div id="error" class="hidden text-center p-6">
                 <p class="text-red-500 mb-3">
                     Impossible de charger les cartes.
@@ -160,8 +161,11 @@
                             Ajouter
                         </button>
 
-                        <button id="editBtn" type="submit" class=" bg-green-600 text-white px-4 py-2 rounded-lg">
+                        <button id="editBtn" type="submit" class="hidden bg-green-600 text-white px-4 py-2 rounded-lg">
                             Edit
+                        </button>
+                         <button id="editStatus" type="submit" class=" bg-green-600 text-white px-4 py-2 rounded-lg">
+                            charger le status
                         </button>
 
                         <button type="button" id="closeModal" class="bg-gray-200 px-4 py-2 rounded-lg">Annuler</button>

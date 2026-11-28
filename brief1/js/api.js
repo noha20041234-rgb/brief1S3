@@ -33,7 +33,7 @@ export async function getcardedit(id) {
         return response.data;
 
     } catch (error) {
-        console.log("Get cards error:", error);
+        console.log("Get card error:", error);
         
     }
 }
@@ -55,7 +55,29 @@ export async function ubdateCards(id,cardEdit) {
         return response.data;
 
     } catch (error) {
-        console.log("Get cards error:", error);
+        console.log("edit cards error:", error);
+        
+    }
+}
+export async function ubdateStatus(id,status) {
+    try {
+        const response = await axios.patch(
+            "https://flowboard-api-virid.vercel.app/cards/"+id,
+           {status},
+            {
+                headers: {
+                    "X-Workspace": "public",
+                },
+                params:{
+                    password: "1234"
+                }
+            }
+        );
+
+        return response.data;
+
+    } catch (error) {
+        console.log("edit status error:", error);
         
     }
 }
