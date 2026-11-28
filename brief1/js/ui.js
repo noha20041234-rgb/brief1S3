@@ -1,123 +1,110 @@
-
-import { getcards } from "./api.js"
-
-
-const state = {
-    cards: []
+import { getcards,getcardedit,ubdateCards } from "./api.js";
+const state={
+    cards:[]
 }
-const error = document.getElementById("error");
-const loading = document.getElementById("loading");
-const board = document.getElementById("kanban-board");
-const retry = document.getElementById("retry");
+async function loadCards() {
+    try{
+         const cards=await getcards();
+         state.cards=cards;
+         console.log(state.cards);
+         affichage();
+    }catch(error){
+        console.log("error :", error)
+    }
 
-function loadCards() {
-    loading.classList.remove("hidden");
-    error.classList.add("hidden");
-    board.classList.add("hidden");
-    getcards()
-        .then(data => {
-            state.cards = data;
-
-            afficAssnigne();
-            refreshBoard();
-
-
-
-            loading.classList.add("hidden");
-            board.classList.remove("hidden");
-        })
-        .catch(() => {
-            loading.classList.add("hidden");
-            error.classList.remove("hidden");
-        });
+    
 }
-retry.addEventListener("click", () => {
-    loadCards();
-});
 loadCards();
 
-const todoCount = document.getElementById("todoCount");
-const progressCount = document.getElementById("encoursCount");
-const doneCount = document.getElementById("terminerCount");
+// async function loadCards() {
+//     state.loading = true;      
+//     state.error = null;        
+//     affichage();
 
+//     try {
+//         state.cards = await getcards();
+//     } catch (error) {
+//         state.error = "Impossible de charger les cartes";
+//     }
 
-function refreshBoard() {
-    const todoCards = state.cards.filter(card => card.status === "todo");
-    const progressCards = state.cards.filter(card => card.status === "in-progress");
-    const doneCards = state.cards.filter(card => card.status === "done");
+//     state.loading = false;     
+//     affichage();
+// }
 
-    afficherCards(todoCards, todo);
-    afficherCards(progressCards, progress);
-    afficherCards(doneCards, done);
+let tagValues = [];
+function creatCard(cards,container) {
+  
 
-    todoCount.textContent = todoCards.length;
-    progressCount.textContent = progressCards.length;
-    doneCount.textContent = progressCards.length
-
-}
-
-
-const todo = document.getElementById("todoCards");
-const progress = document.getElementById("progressCards");
-const done = document.getElementById("doneCards");
-
-
-function afficherCards(cards, container) {
-    container.innerHTML = "";
     cards.forEach(card => {
-        const spacard = document.createElement("div");
-        spacard.className = "bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-3"
-        spacard.textContent = card.title;
-        container.appendChild(spacard);
-
-        //titre
+        const div = document.createElement("div");
+        div.className = "bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-3";
+        const titre=document.createElement("span");
+        titre.textContent=card.title;
 
         const description = document.createElement("p");
         description.textContent = "description" + " :" + " " + card.description;
-        //priority
+        
         const priority=document.createElement("p")
         priority.textContent="priority"+ " :"  +" "+    card.priority;
-        //assignee
+    
         const assignee =document.createElement("p")
         assignee.textContent="assignee"+ " :"  +" "+    card.assignee;
-        //date
+        
         const datedue = document.createElement("p");
         datedue.textContent = "dueDate" + ":" + " " + card.dueDate;
-        //tags
+        
         const tagspice = document.createElement("div");
         card.tags.forEach(tag => {
             const spantag = document.createElement("span");
             spantag.textContent = "tag : " + " " + tag
             tagspice.appendChild(spantag);
         })
-        spacard.append(description, priority, assignee, datedue, tagspice);
-
+        const btnModifier=document.createElement("button");
+        btnModifier.textContent="Modifier";
+        btnModifier.className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium";
+        btnModifier.classList.add("edit-button");
+        btnModifier.dataset.id=card.id;
+        
+    
+        container.appendChild(div);
+        div.append(titre,description,priority,assignee,datedue,tagspice,btnModifier);
     });
+}
+const todo = document.getElementById("todoCards");
+const progress = document.getElementById("progressCards");
+const done = document.getElementById("doneCards");
 
+
+
+
+
+//affichage selon status
+function  affichage(){
+    const todoCards = state.cards.filter(card => card.status === "todo");
+    const progressCards = state.cards.filter(card => card.status === "in-progress");
+    const doneCards = state.cards.filter(card => card.status === "done");
+    creatCard(todoCards,todo);
+    creatCard(progressCards,progress);
+    creatCard(doneCards,done);
 }
 
+const btnEdit=document.getElementById("editBtn");
+const btnClose=document.getElementById("closeModal");
 
+//modefier
+const board=document.getElementById("kanban-board");
 
-const btnajout = document.getElementById("nouvecart");
-const modale = document.getElementById("modalCard");
-const anullerBtn = document.getElementById("closeModal");
-
-btnajout.addEventListener("click", () => {
-    modale.classList.remove("hidden");
-    modale.classList.add("flex");
-});
-
-anullerBtn.addEventListener("click", () => {
-    modale.classList.add("hidden");
-    modale.classList.remove("flex");
-});
-
-
-//validation
-
-
-
-const form = document.getElementById("formCard");
+board.addEventListener("click",(event)=>{
+    const btnm = event.target.classList.contains("edit-button");
+    
+    if(btnm){
+        const id=event.target.dataset.id;
+        // console.log(id);
+        edit(id);
+        
+      
+    }
+})
 
 const titr = document.getElementById("inputTetre");
 const descri = document.getElementById("description");
@@ -127,11 +114,6 @@ const status = document.getElementById("status");
 const dateDue = document.getElementById("dueDate");
 const tags = document.getElementById("tags");
 
-
-let tagValues = [];
-
-
-// Messages d'erreur
 const titleError = document.getElementById("titleError");
 const descriptionError = document.getElementById("descError");
 const pError = document.getElementById("prioritError");
@@ -140,10 +122,78 @@ const statusError = document.getElementById("statError");
 const dudateError = document.getElementById("dateError");
 
 
-form.addEventListener("submit", (event) => {
+async function edit(id) {
+   try{
+     const dataid=await getcardedit(id);
+
+
+     document.getElementById("cardId").value=dataid.id;
+
+     titr.value=dataid.title;
+     descri.value=dataid.description;
+     tags.value=dataid.tags;
+     priority.value=dataid.priority;
+     assignee.value=dataid.assignee;
+     status.value=dataid.status;
+     dateDue.value=dataid.dueDate;
+
+    
+    openMdale();
+
+   }catch(error){
+    console.log(error);
+   }
+    
+}
+
+
+const form = document.getElementById("modalCard");
+
+
+function openMdale() {
+    form.classList.remove("hidden");
+}
+
+
+btnClose.addEventListener("click",()=>{
+    form.classList.add("hidden");
+})
+
+btnEdit.addEventListener("click",async(event)=>{
     event.preventDefault();
+    
+    const ubdateCard={
+        idCard:document.getElementById("cardId").value,
+        title:titr.value,
+        description:descri.value,
+        tags:tags.value,
+        priority:priority.value,
+        assignee:assignee.value,
+        status:status.value,
+        dueDate:dateDue.value,
+    };
+    const valide=validation();
 
+    
+    if(!valide){
+        return
+    }
+    
+    try{
+         await ubdateCards(ubdateCard.idCard,ubdateCard);
+         
+         loadCards();
 
+          form.classList.add("hidden");
+        
+
+    }catch(error){
+        console.log(error);
+    }
+})
+
+function validation (){
+    
     titleError.textContent = "";
     descriptionError.textContent = "";
     pError.textContent = "";
@@ -199,108 +249,23 @@ form.addEventListener("submit", (event) => {
     if (dateDue.value === "") {
         dudateError.textContent = "Due date obligatoire";
         valide = false;
+
+
     } else if (selectdate < today) {
         dudateError.textContent = "Date ne peut pas être dans le passé";
         valide = false;
-    } if (valide) {
+    }if (valide) {
+    tagValues = [];
 
-        tagValues = [];
-        const allTags = tags.value.split(",");
+    const allTags = tags.value.split(",");
 
-        for (let tag of allTags) {
-            if (tag.trim() !== "") {
-                tagValues.push(tag.trim());
-            }
+    for (let tag of allTags) {
+        if (tag.trim() !== "") {
+            tagValues.push(tag.trim());
         }
-
-        addNewCart();
-        refreshBoard();
-
-        // console.log(state.cards);
     }
-
-
-
-});
-
-
-
-
-
-function addNewCart() {
-
-    state.cards.push({
-        title: titr.value.trim(),
-        description: descri.value.trim(),
-        priority: priority.value,
-        assignee: assignee.value.trim(),
-        status: status.value,
-        dueDate: dateDue.value,
-        tags: tagValues,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-    });
 }
+    
+return valide;
 
-
-//filter
-const inpySerch = document.getElementById("serchboad");
-
-inpySerch.addEventListener("input", () => {
-    const searchValue = inpySerch.value;
-
-    getcards(searchValue)
-        .then(data => {
-            state.cards = data;
-            refreshBoard();
-        })
-        .catch(error => {
-            console.log(error);
-        });
-});
-
-const selectPriorit = document.getElementById("priorityFilter");
-selectPriorit.addEventListener("change", () => {
-    const prorityValue = selectPriorit.value;
-    getcards("", prorityValue)
-        .then(data => {
-            state.cards = data;
-            refreshBoard();
-        })
-        .catch(error => {
-            console.log(error);
-        });
-})
-const selectAssigne = document.getElementById("assigneesFiltre");
-function afficAssnigne() {
-
-
-    const assignees = [];
-
-    state.cards.forEach(card => {
-        if (card.assignee && !assignees.includes(card.assignee)) {
-            assignees.push(card.assignee);
-        }
-    });
-
-
-
-    assignees.forEach(assignee => {
-        const option = document.createElement("option");
-        option.value = assignee;
-        option.textContent = assignee;
-        selectAssigne.appendChild(option);
-    });
 }
-selectAssigne.addEventListener("change", () => {
-    const assinValue = selectAssigne.value;
-    getcards("", "", assinValue)
-        .then(data => {
-            state.cards = data;
-            refreshBoard();
-        })
-        .catch(error => {
-            console.log(error);
-        });
-
-})
