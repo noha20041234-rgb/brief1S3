@@ -81,3 +81,25 @@ export async function ubdateStatus(id,status) {
         
     }
 }
+export async function deletCard(id) {
+    try {
+        const response = await axios.delete(
+            "https://flowboard-api-virid.vercel.app/cards/"+id,
+           
+            {
+                headers: {
+                    "X-Workspace": "public",
+                },
+                params:{
+                    password: "1234"
+                }
+            }
+        );
+
+        return response.data;
+
+    } catch (error) {
+        console.log("delet error:", error);
+        
+    }
+}

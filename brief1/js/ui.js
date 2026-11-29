@@ -1,4 +1,4 @@
-import { getcards, getcardedit, ubdateCards,ubdateStatus } from "./api.js";
+import { getcards, getcardedit, ubdateCards,ubdateStatus,deletCard} from "./api.js";
 const state = {
     cards: []
 }
@@ -6,6 +6,45 @@ const error = document.getElementById("error");
 const loading = document.getElementById("loading");
 const board = document.getElementById("kanban-board");
 const retry = document.getElementById("retry");
+
+
+
+const todo = document.getElementById("todoCards");
+const progress = document.getElementById("progressCards");
+const done = document.getElementById("doneCards");
+
+
+const btnEdit = document.getElementById("editBtn");
+const btnStatus=document.getElementById("editStatus");
+const btnClose = document.getElementById("closeModal");
+const confirmDelete=document.getElementById("confirmDelete");
+const  cancelDelete=document.getElementById("cancelDelete");
+
+
+
+const titr = document.getElementById("inputTetre");
+const descri = document.getElementById("description");
+const priority = document.getElementById("priority");
+const assignee = document.getElementById("assignee");
+const status = document.getElementById("status");
+const dateDue = document.getElementById("dueDate");
+const tags = document.getElementById("tags");
+
+const titleError = document.getElementById("titleError");
+const descriptionError = document.getElementById("descError");
+const pError = document.getElementById("prioritError");
+const assiError = document.getElementById("assenError");
+const statusError = document.getElementById("statError");
+const dudateError = document.getElementById("dateError");
+
+
+
+const deleteModale=document.getElementById("deleteModal");
+const form = document.getElementById("modalCard");
+
+
+
+
 async function loadCards() {
     loading.classList.remove("hidden");
     error.classList.add("hidden");
@@ -90,9 +129,14 @@ function creatCard(cards, container) {
         btnDroite.className = "bg-gray-200 px-4 py-2 rounded-lg text-sm font-medium";
         btnDroite.classList.add("right-button");
         btnDroite.dataset.id = card.id;
+        const btnsupp = document.createElement("button");
+        btnsupp.textContent = "Supprimer";
+        btnsupp.className = "bg-gray-200 px-4 py-2 rounded-lg text-sm font-medium";
+        btnsupp.classList.add("delete-button");
+        btnsupp.dataset.id = card.id;
 
         container.appendChild(div);
-        div.append(titre, description, priority, assignee, datedue, tagspice, btnModifier);
+        div.append(titre, description, priority, assignee, datedue, tagspice, btnModifier,btnsupp);
         if (card.status !== "todo") {
             div.append(btnGauche);
         }
@@ -101,9 +145,7 @@ function creatCard(cards, container) {
         }
     });
 }
-const todo = document.getElementById("todoCards");
-const progress = document.getElementById("progressCards");
-const done = document.getElementById("doneCards");
+
 
 
 
@@ -122,12 +164,12 @@ function affichage() {
     document.getElementById("terminerCount").textContent = doneCards.length;
 }
 
-const btnEdit = document.getElementById("editBtn");
-const btnStatus=document.getElementById("editStatus");
-const btnClose = document.getElementById("closeModal");
+
+
+
 
 //modefier
-
+let idSupprimer=null;
 
 board.addEventListener("click", (event) => {
     const id = event.target.dataset.id;
@@ -143,23 +185,14 @@ board.addEventListener("click", (event) => {
 
     if (event.target.classList.contains("right-button")) {
         editStatus(id);
+    }if(event.target.classList.contains("delete-button")){
+        idSupprimer=id;
+        deleteModale.classList.remove("hidden");
+
     }
 })
 
-const titr = document.getElementById("inputTetre");
-const descri = document.getElementById("description");
-const priority = document.getElementById("priority");
-const assignee = document.getElementById("assignee");
-const status = document.getElementById("status");
-const dateDue = document.getElementById("dueDate");
-const tags = document.getElementById("tags");
 
-const titleError = document.getElementById("titleError");
-const descriptionError = document.getElementById("descError");
-const pError = document.getElementById("prioritError");
-const assiError = document.getElementById("assenError");
-const statusError = document.getElementById("statError");
-const dudateError = document.getElementById("dateError");
 
 
 async function edit(id) {
@@ -188,7 +221,7 @@ async function edit(id) {
 }
 
 
-const form = document.getElementById("modalCard");
+
 
 
 function openMdale() {
@@ -199,11 +232,14 @@ function openMdale() {
 btnClose.addEventListener("click", () => {
     form.classList.add("hidden");
 })
+cancelDelete.addEventListener("click",()=>{
+    deleteModale.classList.add("hidden");
+})
 
 btnEdit.addEventListener("click", async (event) => {
     event.preventDefault();
 
-    // 1. validation lwla
+    // validation 
     const valide = validation();
     if (!valide) {
         return;
@@ -321,18 +357,7 @@ function validation() {
 
 }
 
-///modificatio selon status
-// async function changerStatus(id,status) {
-//     try{
-//         await ubdateStatus(id,status);
-//         console.log()
-//         await loadCards();
 
-//     }catch(error){
-//         console.log(error);
-//     }
-
-// }
 
 async function editStatus(id) {
     try {
@@ -376,6 +401,22 @@ btnStatus.addEventListener("click",async()=>{
 
     }finally{
         btnStatus.disabled=false;
+    }
+
+
+})
+confirmDelete.addEventListener("click",async()=>{
+    cancelDelete.disabled=true;
+    try{
+        await deletCard(idSupprimer);
+        await loadCards();
+        deleteModale.classList.add("hidden");
+
+    }catch(error){
+        console.log(error);
+
+    }finally{
+        cancelDelete.disabled=false;
     }
 
 
