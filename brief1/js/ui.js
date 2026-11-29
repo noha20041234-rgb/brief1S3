@@ -1,4 +1,4 @@
-import { getcards, getcardedit, ubdateCards,ubdateStatus,deletCard} from "./api.js";
+import { getcards, getcardedit, ubdateCards,ubdateStatus,deletCard,ajouCard} from "./api.js";
 const state = {
     cards: []
 }
@@ -19,6 +19,8 @@ const btnStatus=document.getElementById("editStatus");
 const btnClose = document.getElementById("closeModal");
 const confirmDelete=document.getElementById("confirmDelete");
 const  cancelDelete=document.getElementById("cancelDelete");
+const btnAddCard=document.getElementById("nouvecart");
+const btnAjou=document.getElementById("Btnajou");
 
 
 
@@ -65,6 +67,10 @@ async function loadCards() {
 
 
 }
+loadCards();
+retry.addEventListener("click", () => {
+    loadCards();
+});
 loadCards();
 
 // async function loadCards() {
@@ -177,6 +183,7 @@ board.addEventListener("click", (event) => {
     if (event.target.classList.contains("edit-button")) {
         btnEdit.classList.remove("hidden");
        btnStatus.classList.add("hidden");
+
                 edit(id);
     }
      if (event.target.classList.contains("left-button")) {
@@ -271,6 +278,7 @@ btnEdit.addEventListener("click", async (event) => {
 
         await loadCards();
         form.classList.add("hidden");
+        btnEdit.classList.add("hidden");
     } catch (error) {
         console.log(error);
     } finally {
@@ -375,6 +383,7 @@ async function editStatus(id) {
         dateDue.value = dataid.dueDate;
         btnEdit.classList.add("hidden");
         btnStatus.classList.remove("hidden");
+        btnAjou.classList.add("hidden");
 
 
         openMdale();
@@ -385,6 +394,7 @@ async function editStatus(id) {
 
 }
 btnStatus.addEventListener("click",async()=>{
+    
      if (status.value === "") {
         statusError.textContent = "Status obligatoire";
         return;
@@ -421,3 +431,46 @@ confirmDelete.addEventListener("click",async()=>{
 
 
 })
+ btnAddCard.addEventListener("click",()=>{
+    btnAjou.classList.remove("hidden");
+    btnEdit.classList.add("hidden");
+    btnStatus.classList.add("hidden");
+    openMdale();
+    
+
+ })
+
+ btnAjou.addEventListener("click",AddnewCart)
+
+
+ async function AddnewCart(event) {
+    event.preventDefault();
+    if(!validation()){
+        return
+    }
+
+    const newCart = {
+        title: titr.value.trim(),
+        description: descri.value.trim(),
+        tags: tagValues,
+        priority: priority.value,
+        assignee: assignee.value.trim(),
+        status: status.value,
+        dueDate: dateDue.value,
+    };
+    try{
+        await ajouCard(newCart);
+        await loadCards();
+        form.classList.add("hidden");
+        btnAjou.classList.add("hidden")
+
+
+    }catch(error){
+        console.log(error)
+
+    }
+    
+     
+    
+    
+ }

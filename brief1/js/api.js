@@ -103,3 +103,26 @@ export async function deletCard(id) {
         
     }
 }
+export async function ajouCard(card) {
+    try {
+        const response = await axios.post(
+            "https://flowboard-api-virid.vercel.app/cards/",
+            card,
+           
+            {
+                headers: {
+                    "X-Workspace": "public",
+                },
+                params:{
+                    password: "1234"
+                }
+            }
+        );
+
+        return response.data;
+
+    } catch (error) {
+        console.log("add card error:", error);
+        
+    }
+}
