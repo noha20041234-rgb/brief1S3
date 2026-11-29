@@ -60,6 +60,7 @@
                 <span class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:150ms]"></span>
                 <span class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:300ms]"></span>
             </div>
+
             <div id="error" class="hidden text-center p-6">
                 <p class="text-red-500 mb-3">
                     Impossible de charger les cartes.
@@ -71,20 +72,20 @@
 
             <div id="kanban-board" class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                <div class="board-afaire      bg-blue-100 p-5 rounded-xl border ">
+                <div class="board-afaire   bg-blue-100 p-5 rounded-xl border ">
                     <h3>A faire</h3>
                     <span id="todoCount">0</span>
                     <div id="todoCards"></div>
 
                 </div>
-                <div class="board-encour      bg-amber-100 p-5 rounded-xl border ">
+                <div class="board-encour bg-amber-100 p-5 rounded-xl border ">
                     <h3>En cours</h3>
                     <span id="encoursCount">0</span>
                     <div id="progressCards"></div>
 
 
                 </div>
-                <div class="board-terminer    bg-green-100 p-5 rounded-xl border ">
+                <div class="board-terminer   bg-green-100 p-5 rounded-xl border ">
                     <h3>Termine</h3>
                     <span id="terminerCount">0</span>
 
@@ -94,7 +95,7 @@
 
             </div>
             <div id="modalCard"
-                class="hidden fixed inset-0 bg-black/40 items-center justify-center p-4 overflow-y-auto">
+                class="hidden fixed inset-0 bg-black/40 items-center justify-center p-4 overflow-y-auto ">
                 <form id="formCard" class="bg-white p-6 rounded-xl w-full max-w-md">
 
                     <input class="hidden" id="cardId">
@@ -156,12 +157,15 @@
 
                     <span id="dateError" class="text-red-500 text-sm"></span>
                     <div class="flex gap-3 mt-4">
-                        <button id="Btnajou" type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg">
+                        <button id="Btnajou" type="submit" class=" hidden bg-blue-600 text-white px-4 py-2 rounded-lg">
                             Ajouter
                         </button>
 
                         <button id="editBtn" type="submit" class="hidden bg-green-600 text-white px-4 py-2 rounded-lg">
                             Edit
+                        </button>
+                        <button id="editStatus" type="submit" class=" bg-green-600 text-white px-4 py-2 rounded-lg">
+                            charger le status
                         </button>
 
                         <button type="button" id="closeModal" class="bg-gray-200 px-4 py-2 rounded-lg">Annuler</button>
@@ -174,8 +178,15 @@
 
 
         </div>
+        <div id="deleteModal" class=" hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4">
+            <div class="bg-white p-6 rounded-xl ">
+                <p class="mb-4">Voulez-vous vraiment supprimer cette carte ?</p>
+                <button id="confirmDelete" type="button" class="bg-gray-200 px-4 py-2 rounded-lg">Confirmer</button>
+                <button id="cancelDelete" type="button" class="bg-gray-200 px-4 py-2 rounded-lg">Annuler</button>
+            </div>
+        </div>
     </main>
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="js/ui.js"></script>
 
 
 </body>
